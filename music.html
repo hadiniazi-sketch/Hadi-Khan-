@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Music Test</title>
+</head>
+<body>
+
+<h2>Click to Play Music</h2>
+
+<audio id="bgMusic" loop>
+  <source src="usic.mp3" type="audio/mpeg">
+</audio>
+
+<button onclick="playMusic()">Play</button>
+
+<script>
+function playMusic() {
+  let audio = document.getElementById("bgMusic");
+  audio.play();
+}
+</script>
+
+</body>
+</html>

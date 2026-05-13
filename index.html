@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Magic</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink-light: #fce4ec;
+            --pink-main: #ff69b4;
+            --pink-dark: #c2185b;
+            --gold: #ffd700;
+        }
+
+        body, html { margin: 0; padding: 0; font-family: 'Poppins', sans-serif; overflow: hidden; background: var(--pink-light); }
+
+        /* Floating Hearts Background (Everywhere) */
+        .bg-hearts {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0;
+        }
+        .bg-heart {
+            position: absolute; bottom: -20px; color: rgba(255, 105, 180, 0.4);
+            animation: bgFloat 8s linear infinite;
+        }
+        @keyframes bgFloat {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Sections */
+        .page {
+            display: none; height: 100vh; width: 100%;
+            flex-direction: column; align-items: center; justify-content: center;
+            position: absolute; z-index: 1; text-align: center;
+        }
+        .active { display: flex; animation: slideIn 0.5s ease-out; }
+        @keyframes slideIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+        /* Buttons from Video */
+        .btn-main {
+            background: var(--pink-main); color: white; border: none;
+            padding: 15px 40px; border-radius: 50px; font-size: 18px;
+            font-weight: 600; cursor: pointer; transition: 0.2s;
+            box-shadow: 0 8px 15px rgba(255, 105, 180, 0.4);
+            margin: 10px;
+        }
+        .btn-main:active { transform: translateY(3px); box-shadow: 0 4px 8px rgba(255, 105, 180, 0.4); }
+
+        /* White Cards with Pink Dots */
+        .card {
+            background: white; padding: 40px 30px; border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            width: 85%; max-width: 380px; position: relative;
+        }
+        .dot-progress { display: flex; justify-content: center; gap: 10px; margin-top: 25px; }
+        .dot { width: 10px; height: 10px; background: #eee; border-radius: 50%; }
+        .dot.fill { background: var(--pink-main); width: 25px; border-radius: 10px; transition: 0.3s; }
+
+        /* Celebration Page (Dark) */
+        .dark-page { background: #121212; color: white; }
+        .slider-frame {
+            width: 280px; height: 350px; border: 10px solid white;
+            border-radius: 20px; overflow: hidden; position: relative;
+            box-shadow: 0 0 20px var(--pink-main);
+        }
+        .slider-frame img { width: 100%; height: 100%; object-fit: cover; position: absolute; opacity: 0; transition: 1s; }
+        .slider-frame img.active-img { opacity: 1; }
+
+        /* Curtain Message */
+        .curtain-box {
+            position: relative; width: 320px; height: 220px;
+            overflow: hidden; border-radius: 15px; background: white;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        .curtain-half {
+            position: absolute; width: 50%; height: 100%; background: #9b0000;
+            z-index: 5; transition: 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .left-c { left: 0; border-right: 2px solid #5a0000; }
+        .right-c { right: 0; border-left: 2px solid #5a0000; }
+        .handle { width: 15px; height: 15px; background: gold; border-radius: 50%; }
+        .open .left-c { transform: translateX(-100%); }
+        .open .right-c { transform: translateX(100%); }
+/* ===== RESPONSIVE FIX START ===== */
+
+/* Prevent overflow issues */
+body, html {
+    overflow-x: hidden;
+}
+
+/* Universal container padding */
+.page {
+    padding: 20px;
+}
+
+/* Responsive Text */
+h1 {
+    font-size: clamp(2rem, 5vw, 4rem);
+}
+
+h2 {
+    font-size: clamp(1.5rem, 4vw, 2.2rem);
+}
+
+p {
+    font-size: clamp(1rem, 2.5vw, 1.2rem);
+    max-width: 600px;
+    line-height: 1.6;
+}
+
+/* Button responsiveness */
+.btn-main {
+    padding: 12px 25px;
+    font-size: clamp(14px, 2.5vw, 18px);
+}
+
+/* Card fix */
+.card {
+    width: 90%;
+    max-width: 400px;
+    padding: 25px;
+}
+
+/* Slider fix for desktop */
+.slider-frame {
+    width: min(90vw, 320px);
+    height: min(60vh, 380px);
+}
+
+/* Curtain fix */
+.curtain-box {
+    width: min(90vw, 320px);
+    height: auto;
+    min-height: 220px;
+}
+
+/* Special message scroll (IMPORTANT) */
+.curtain-box div {
+    max-height: 180px;
+    overflow-y: auto;
+}
+
+/* ===== RESPONSIVE FIX END ===== */
+    </style>
+</head>
+<body>
+<audio id="bgMusic" loop>
+    <source src="music.mp3" type="audio/mpeg">
+</audio>
+    <div class="bg-hearts" id="bgHearts"></div>
+
+    <div id="p1" class="page active">
+        <h1 style="font-family: 'Dancing Script'; font-size: 4rem; color: var(--pink-dark); margin: 0;">Happy Birthday!</h1>
+        <p style="color: #888; letter-spacing: 2px;">Happy Birthday Aleesha 🎂🎉💖
+
+Allah tumhari zindagi ko hamesha khushiyon, success aur pyar se bhar de. 💕
+Tum hamesha isi tarah cute, sweet aur special raho. ✨
+May your day be full of smiles, fun, gifts, and beautiful memories. 🥳🎁
+Stay blessed and keep shining always, Aleesha 🌸💫</p>
+        <button class="btn-main" onclick="nav(2)">Let's Celebrate! 💕</button>
+    </div>
+
+    <div id="p2" class="page">
+        <div class="card">
+            <h2 style="color: var(--pink-main);">It's Your Special Day Yeyey! ✨</h2>
+            <button class="btn-main" onclick="nav(3)">Next</button>
+            <div class="dot-progress"><div class="dot fill"></div><div class="dot"></div><div class="dot"></div></div>
+        </div>
+    </div>
+
+    <div id="p3" class="page">
+        <div class="card">
+            <h2 style="color: var(--pink-main);">Do you wanna see what I made?? 🤔</h2>
+            <div style="display:flex; justify-content: center;">
+                <button class="btn-main" onclick="nav(4)">Yes! 😍</button>
+                <button class="btn-main" style="background:#ddd; color:#666;" onclick="alert('No is not an option! 😂')">No</button>
+            </div>
+            <div class="dot-progress"><div class="dot"></div><div class="dot fill"></div><div class="dot"></div></div>
+        </div>
+    </div>
+
+    <div id="p4" class="page">
+        <div class="card">
+            <h2 style="color: var(--pink-main);">Have a look at it...!! 🚀</h2>
+            <button class="btn-main" onclick="nav(5)">OPEN SURPRISE</button>
+            <div class="dot-progress"><div class="dot"></div><div class="dot"></div><div class="dot fill"></div></div>
+        </div>
+    </div>
+
+    <div id="p5" class="page dark-page">
+        <h1 style="font-family: 'Dancing Script'; font-size: 3rem;">Let's Celebrate! 🎉</h1>
+        <div class="slider-frame" id="slider">
+            <img src="https://via.placeholder.com/300x400/FF69B4/FFFFFF?text=Memory+1" class="active-img">
+            <img src="https://via.placeholder.com/300x400/FF1493/FFFFFF?text=Memory+2">
+            <img src="https://via.placeholder.com/300x400/DB7093/FFFFFF?text=Memory+3">
+        </div>
+        <div style="font-size: 60px; margin: 15px;">🎂<span style="position:absolute; animation: flicker 0.1s infinite;">🔥</span></div>
+        <button class="btn-main" onclick="fly()">🎈 Fly the Balloons</button>
+        <button class="btn-main" style="background:white; color:black;" onclick="nav(6)">Special Message</button>
+    </div>
+
+    <div id="p6" class="page">
+        <h2 style="color: var(--pink-dark);">♥ A Message From My Heart</h2>
+        <div class="curtain-box" onclick="this.classList.add('open')">
+            <div class="curtain-half left-c"><div class="handle"></div></div>
+            <div class="curtain-half right-c"><div class="handle"></div></div>
+            <div style="padding: 30px; color: #333; line-height: 1.6;">
+                <h3 style="color: var(--pink-main);">Happy Birthday [Aleesha]!</h3>
+                <p>Happy Birthday Aleesha 🎉Happy Birthday, Aleesha 🎉
+
+Sach kahun to tumhare liye likhna itna simple nahi hai… kyunki tum sirf “ek dost” wali category mein fit nahi hoti.
+Tumhari baaton mein, tumhari smile mein, aur tumhari personality mein kuch aisa hai jo dil ko naturally attract karta hai.
+
+Main zyada badi badi baatein nahi karta, lekin itna zaroor hai ke tumhari value mere liye baqi logon se alag hai. Shayad isi liye tumhari khushi important lagti hai.
+
+Allah tumhe hamesha khush rakhe, har dua qabool kare, aur tumhe zindagi mein wo sab mile jo tum deserve karti ho.
+
+Aaj ka din sirf tumhara hai — enjoy karo, smile karo, aur bas aise hi rehna… kyunki tum jaisi ho, waise hi best ho.
+
+Aur haan… thoda sa jo feeling hai na, wo shayad lafzon mein poori tarah aa bhi nahi sakti 🙂
+
+Happy Birthday once again ✨
+
+</p>
+            </div>
+        </div>
+        <button class="btn-main" onclick="nav(1)" style="margin-top:30px;">Restart 🔄</button>
+    </div>
+
+    <script>
+        // Navigation Logic
+        function nav(pageNumber) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('p' + pageNumber).classList.add('active');
+        }
+
+        // Create Background Floating Hearts
+        function createBgHearts() {
+            const container = document.getElementById('bgHearts');
+            for(let i=0; i<20; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'bg-heart';
+                heart.innerHTML = '❤️';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDelay = Math.random() * 8 + 's';
+                heart.style.fontSize = (Math.random() * 10 + 15) + 'px';
+                container.appendChild(heart);
+            }
+        }
+
+        // Image Slider Logic
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('#slider img');
+        setInterval(() => {
+            slides[currentSlide].classList.remove('active-img');
+            currentSlide = (currentSlide + 1) % slides.length;
+            slides[currentSlide].classList.add('active-img');
+        }, 2500);
+
+        // Fly Balloons/Hearts
+        function fly() {
+            const items = ['🎈', '❤️', '💖', '🎁', '✨'];
+            for(let i=0; i<40; i++) {
+                setTimeout(() => {
+                    const el = document.createElement('div');
+                    el.style.position = 'fixed';
+                    el.style.bottom = '-50px';
+                    el.style.left = Math.random() * 100 + 'vw';
+                    el.style.fontSize = '30px';
+                    el.style.zIndex = '100';
+                    el.innerText = items[Math.floor(Math.random() * items.length)];
+                    el.animate([
+                        { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+                        { transform: `translateY(-110vh) rotate(${Math.random()*360}deg)`, opacity: 0 }
+                    ], { duration: 4000, easing: 'linear' });
+                    document.body.appendChild(el);
+                    setTimeout(() => el.remove(), 4000);
+                }, i * 100);
+            }
+        }
+
+      window.onload = function() {
+    createBgHearts();
+
+    const music = document.getElementById("bgMusic");
+
+    document.body.addEventListener("click", function () {
+        music.play();
+    }, { once: true });
+};
+    </script>
